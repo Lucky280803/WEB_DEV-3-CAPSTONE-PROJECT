@@ -79,6 +79,51 @@ export default function LoginPage() {
             Register here
           </Link>
         </p>
+
+        <div
+          style={{
+            marginTop: 18,
+            paddingTop: 14,
+            borderTop: '1px solid var(--border-subtle)',
+            fontSize: '0.84rem',
+          }}
+        >
+          <div className="muted" style={{ marginBottom: 8 }}>
+            Quick-fill Demo Accounts (<code>Password123!</code>):
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setEmail('teacher@quizblitz.dev');
+                setPassword('Password123!');
+              }}
+            >
+              Teacher
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setEmail('student1@quizblitz.dev');
+                setPassword('Password123!');
+              }}
+            >
+              Student
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setEmail('admin@quizblitz.dev');
+                setPassword('Password123!');
+              }}
+            >
+              Admin
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,3 @@
-const fs = require('fs');
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
@@ -26,23 +24,6 @@ function createApp() {
   app.use('/api/quizzes', quizRoutes);
   app.use('/api/sessions', sessionRoutes);
   app.use('/api/admin', adminRoutes);
-
-  // Serve built React frontend in production when frontend/dist exists
-  const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
-  const frontendIndexPath = path.join(frontendDistPath, 'index.html');
-  if (fs.existsSync(frontendIndexPath)) {
-    app.use(express.static(frontendDistPath));
-    app.use((req, res, next) => {
-      if (
-        req.method === 'GET' &&
-        !req.path.startsWith('/api') &&
-        !req.path.startsWith('/socket.io')
-      ) {
-        return res.sendFile(frontendIndexPath);
-      }
-      return next();
-    });
-  }
 
   // Centralized error handler
   app.use((err, req, res, next) => {

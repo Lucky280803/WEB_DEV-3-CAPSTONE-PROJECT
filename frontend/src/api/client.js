@@ -1,8 +1,16 @@
+import { handleStandaloneApi } from './standaloneEngine';
+
 const ACCESS_KEY = 'quizblitz_access_token';
 const REFRESH_KEY = 'quizblitz_refresh_token';
 const USER_KEY = 'quizblitz_user';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+export function isStandaloneMode() {
+  if (API_BASE_URL) return false;
+  if (typeof window === 'undefined') return false;
+  return !['localhost', '127.0.0.1'].includes(window.location.hostname);
+}
 
 function apiUrl(path) {
   if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -11,27 +19,34 @@ function apiUrl(path) {
   return `${API_BASE_URL}${path}`;
 }
 
+function authStorage() {
+  return isStandaloneMode() ? sessionStorage : localStorage;
+}
+
 export function getStoredTokens() {
+  const store = authStorage();
   return {
-    accessToken: localStorage.getItem(ACCESS_KEY),
-    refreshToken: localStorage.getItem(REFRESH_KEY),
+    accessToken: store.getItem(ACCESS_KEY),
+    refreshToken: store.getItem(REFRESH_KEY),
   };
 }
 
 export function setStoredAuth({ accessToken, refreshToken, user }) {
-  if (accessToken) localStorage.setItem(ACCESS_KEY, accessToken);
-  if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  const store = authStorage();
+  if (accessToken) store.setItem(ACCESS_KEY, accessToken);
+  if (refreshToken) store.setItem(REFRESH_KEY, refreshToken);
+  if (user) store.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function clearStoredAuth() {
-  localStorage.removeItem(ACCESS_KEY);
-  localStorage.removeItem(REFRESH_KEY);
-  localStorage.removeItem(USER_KEY);
+  const store = authStorage();
+  store.removeItem(ACCESS_KEY);
+  store.removeItem(REFRESH_KEY);
+  store.removeItem(USER_KEY);
 }
 
 export function getStoredUser() {
-  const raw = localStorage.getItem(USER_KEY);
+  const raw = authStorage().getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -81,6 +96,10 @@ async function refreshAccessToken() {
  */
 export async function apiFetch(path, options = {}, retry = true) {
   const { accessToken } = getStoredTokens();
+  if (isStandaloneMode()) {
+    return handleStandaloneApi(path, options, accessToken);
+  }
+
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {}),

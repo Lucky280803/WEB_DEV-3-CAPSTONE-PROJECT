@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
-import { API_BASE_URL } from '../api/client';
+import { API_BASE_URL, isStandaloneMode } from '../api/client';
+import { createStandaloneSocket } from '../api/standaloneEngine';
 
 const SocketContext = createContext(null);
 
@@ -20,10 +21,12 @@ export function SocketProvider({ children }) {
       return undefined;
     }
 
-    const client = io(API_BASE_URL || undefined, {
-      auth: { token: accessToken },
-      autoConnect: true,
-    });
+    const client = isStandaloneMode()
+      ? createStandaloneSocket(accessToken)
+      : io(API_BASE_URL || undefined, {
+          auth: { token: accessToken },
+          autoConnect: true,
+        });
 
     client.on('connect', () => setConnected(true));
     client.on('disconnect', () => setConnected(false));
