@@ -2,6 +2,15 @@ const ACCESS_KEY = 'quizblitz_access_token';
 const REFRESH_KEY = 'quizblitz_refresh_token';
 const USER_KEY = 'quizblitz_user';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+function apiUrl(path) {
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  return `${API_BASE_URL}${path}`;
+}
+
 export function getStoredTokens() {
   return {
     accessToken: localStorage.getItem(ACCESS_KEY),
@@ -41,7 +50,7 @@ async function refreshAccessToken() {
     throw new Error('No refresh token available');
   }
 
-  refreshPromise = fetch('/api/auth/refresh', {
+  refreshPromise = fetch(apiUrl('/api/auth/refresh'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -81,7 +90,7 @@ export async function apiFetch(path, options = {}, retry = true) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     body:

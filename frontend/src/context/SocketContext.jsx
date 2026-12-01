@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
+import { API_BASE_URL } from '../api/client';
 
 const SocketContext = createContext(null);
 
@@ -19,7 +20,7 @@ export function SocketProvider({ children }) {
       return undefined;
     }
 
-    const client = io({
+    const client = io(API_BASE_URL || undefined, {
       auth: { token: accessToken },
       autoConnect: true,
     });

@@ -12,6 +12,7 @@ build/
 
 # Logs & OS files
 *.log
+*.zip
 npm-debug.log*
 .DS_Store
 Thumbs.db
